@@ -47,10 +47,11 @@ function isPlaylist(v: unknown): v is Playlist {
 export const usePlaylistStore = create<PlaylistStore>()(
   persist(
     (set, get) => {
-      const update = (id: string, fn: (p: Playlist) => Playlist): void =>
+      const update = (id: string, fn: (p: Playlist) => Playlist): void => {
         set((s) => ({
           playlists: s.playlists.map((p) => (p.id === id ? fn(p) : p)),
         }));
+      };
 
       return {
         playlists: [],
