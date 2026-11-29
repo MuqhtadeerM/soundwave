@@ -3,6 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { AudioController } from "@/components/player/audio-controller";
 import { useHydrationStore } from "@/store/hydration-store";
+import { useLibraryStore } from "@/store/library-store";
 import { usePlayerStore } from "@/store/player-store";
 import { usePlaylistStore } from "@/store/playlist-store";
 import { useThemeStore } from "@/store/theme-store";
@@ -17,6 +18,7 @@ export function Providers({ children }: { children: ReactNode }) {
       useUiStore.persist.rehydrate(),
       usePlayerStore.persist.rehydrate(),
       usePlaylistStore.persist.rehydrate(),
+      useLibraryStore.persist.rehydrate(),
     ]).then(() => useHydrationStore.getState().markHydrated());
   }, []);
 

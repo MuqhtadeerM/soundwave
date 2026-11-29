@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { getAudio, tryPlay } from "@/lib/audio/audio-engine";
 import { loadPosition, savePosition } from "@/lib/storage/playback-position";
+import { useLibraryStore } from "@/store/library-store";
 import { selectCurrentTrack, usePlayerStore } from "@/store/player-store";
 
 function describeError(error: MediaError | null): string {
@@ -39,6 +40,7 @@ export function useAudioPlayer(): void {
 
   const pendingSeek = useRef(0);
   const restoredRef = useRef(false);
+  const recordedToken = useRef(-1); // last loadToken already written to history
 
   // 1. Element events -> store
   useEffect(() => {
@@ -74,6 +76,16 @@ export function useAudioPlayer(): void {
     const onLoading = (): void =>
       usePlayerStore.getState().setStatus("loading");
     const onReady = (): void => usePlayerStore.getState().setStatus("ready");
+    const onPlaying = (): void => {
+      onReady();
+      // Count each loaded track once in listening history
+      const s = usePlayerStore.getState();
+      const track = selectCurrentTrack(s);
+      if (track && recordedToken.current !== s.loadToken) {
+        recordedToken.current = s.loadToken;
+        useLibraryStore.getState().recordPlay(track.id);
+      }
+    };
     const onEnded = (): void => usePlayerStore.getState().handleEnded();
     const onError = (): void => {
       const { setStatus, setPlaying } = usePlayerStore.getState();
@@ -88,7 +100,7 @@ export function useAudioPlayer(): void {
       ["loadstart", onLoading],
       ["waiting", onLoading],
       ["canplay", onReady],
-      ["playing", onReady],
+      ["playing", onPlaying],
       ["ended", onEnded],
       ["error", onError],
     ];
