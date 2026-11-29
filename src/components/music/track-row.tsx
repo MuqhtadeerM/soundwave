@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils/cn";
 import { formatTime } from "@/lib/utils/format";
 import { usePlayerStore } from "@/store/player-store";
 import type { Track } from "@/types/music";
+import { LikeButton } from "./like-button";
 import { TrackMenu } from "./track-menu";
 
 interface TrackRowProps {
@@ -96,6 +97,7 @@ export function TrackRow({
           {formatTime(track.duration)}
         </span>
       </button>
+      <LikeButton track={track} />
       <TrackMenu track={track} onRemove={onRemove} />
     </div>
   );
