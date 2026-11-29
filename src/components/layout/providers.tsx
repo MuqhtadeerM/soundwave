@@ -6,6 +6,7 @@ import { useHydrationStore } from "@/store/hydration-store";
 import { useLibraryStore } from "@/store/library-store";
 import { usePlayerStore } from "@/store/player-store";
 import { usePlaylistStore } from "@/store/playlist-store";
+import { useSearchStore } from "@/store/search-store";
 import { useThemeStore } from "@/store/theme-store";
 import { useUiStore } from "@/store/ui-store";
 
@@ -19,6 +20,7 @@ export function Providers({ children }: { children: ReactNode }) {
       usePlayerStore.persist.rehydrate(),
       usePlaylistStore.persist.rehydrate(),
       useLibraryStore.persist.rehydrate(),
+      useSearchStore.persist.rehydrate(),
     ]).then(() => useHydrationStore.getState().markHydrated());
   }, []);
 
