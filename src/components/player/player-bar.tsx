@@ -1,6 +1,7 @@
 "use client";
 
 import { ListMusic } from "lucide-react";
+import { LikeButton } from "@/components/music/like-button";
 import { Artwork } from "@/components/ui/artwork";
 import { IconButton } from "@/components/ui/icon-button";
 import { selectCurrentTrack, usePlayerStore } from "@/store/player-store";
@@ -84,6 +85,7 @@ export function PlayerBar() {
             <p className="truncate text-sm font-semibold">{track.title}</p>
             <p className="truncate text-xs text-muted">{track.artistName}</p>
           </div>
+          <LikeButton track={track} className="shrink-0" />
         </div>
 
         <div className="flex flex-col items-center gap-1">
