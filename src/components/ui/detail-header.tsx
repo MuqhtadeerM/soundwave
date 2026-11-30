@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useArtworkPalette } from "@/hooks/use-artwork-palette";
 
 interface DetailHeaderProps {
   label: string;
@@ -6,6 +9,7 @@ interface DetailHeaderProps {
   cover: ReactNode;
   meta?: ReactNode;
   actions?: ReactNode;
+  tintUrl?: string; // artwork to take a header color from
 }
 
 export function DetailHeader({
@@ -14,9 +18,21 @@ export function DetailHeader({
   cover,
   meta,
   actions,
+  tintUrl,
 }: DetailHeaderProps) {
+  const palette = useArtworkPalette(tintUrl ?? null);
+
   return (
-    <>
+    <div
+      className="-mx-4 -mt-6 mb-2 px-4 pb-1 pt-6 md:-mx-8 md:px-8"
+      style={
+        palette
+          ? {
+              backgroundImage: `linear-gradient(to bottom, color-mix(in srgb, ${palette.accent} 40%, transparent), transparent 90%)`,
+            }
+          : undefined
+      }
+    >
       <header className="flex flex-col items-center gap-6 md:flex-row md:items-end">
         <div className="size-48 shrink-0 md:size-56">{cover}</div>
         <div className="min-w-0 flex-1 text-center md:text-left">
@@ -34,6 +50,6 @@ export function DetailHeader({
           {actions}
         </div>
       ) : null}
-    </>
+    </div>
   );
 }

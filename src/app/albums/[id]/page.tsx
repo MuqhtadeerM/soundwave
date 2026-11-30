@@ -41,6 +41,7 @@ export default function AlbumPage() {
       <DetailHeader
         label={album.kind === "single" ? "Single" : "Album"}
         title={album.title}
+        tintUrl={album.coverUrl}
         cover={
           <Artwork
             src={album.coverUrl}

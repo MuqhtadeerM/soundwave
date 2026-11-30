@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+/* Registered so the accent can fade between tracks */
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7c5cff;
+}
+@property --accent-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #9b83ff;
+}
+@property --accent-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #5c9bff;
+}
+
 :root {
   --bg: #0a0a0c;
   --surface: #131317;
@@ -7,7 +24,13 @@
   --border: rgb(255 255 255 / 0.08);
   --fg: #f4f4f6;
   --muted: #9a9aa6;
-  --accent: #7c5cff; /* Phase 6 overrides this from album art */
+  --accent: #7c5cff; /* overridden per track by useDynamicTheme */
+  --accent-ink: #9b83ff; /* the accent as text on the page background */
+  --accent-2: #5c9bff;
+  transition:
+    --accent 0.6s ease,
+    --accent-ink 0.6s ease,
+    --accent-2 0.6s ease;
 }
 
 :root[data-theme="light"] {
@@ -17,6 +40,7 @@
   --border: rgb(0 0 0 / 0.1);
   --fg: #111114;
   --muted: #6b6b78;
+  --accent-ink: #5b3fe0;
 }
 
 @theme inline {
@@ -35,6 +59,18 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
+h1,
+h2 {
+  overflow-wrap: anywhere; /* long playlist names never push the page sideways */
+}
+
+/* Accent used as TEXT or icons uses the contrast-checked "ink" version, not the fill color */
+.text-accent,
+.hover\:text-accent:hover {
+  color: var(--accent-ink);
+}
+
+/* Sliders */
 .range {
   --fill: 0%;
   -webkit-appearance: none;
@@ -99,9 +135,31 @@ body {
 .range:focus-visible::-moz-range-thumb {
   opacity: 1;
 }
+
+/* Touch screens: bigger targets, and no hover-only controls */
+@media (pointer: coarse) {
+  .range {
+    height: 32px;
+  }
+  button[aria-haspopup="menu"] {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
 @media (hover: none) {
   .range::-webkit-slider-thumb,
   .range::-moz-range-thumb {
     opacity: 1;
+  }
+  /* The playlist cover editor normally appears on hover */
+  button[aria-label="Change playlist cover"] {
+    opacity: 1;
+    background: rgb(0 0 0 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
   }
 }

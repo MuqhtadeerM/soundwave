@@ -2,13 +2,20 @@
 
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Captions, ChevronDown, Keyboard, ListMusic } from "lucide-react";
+import {
+  Captions,
+  ChevronDown,
+  Keyboard,
+  ListMusic,
+  Palette,
+} from "lucide-react";
 import { LyricsPanel } from "@/components/lyrics/lyrics-panel";
 import { LikeButton } from "@/components/music/like-button";
 import { Artwork } from "@/components/ui/artwork";
 import { IconButton } from "@/components/ui/icon-button";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { selectCurrentTrack, usePlayerStore } from "@/store/player-store";
+import { useThemeStore } from "@/store/theme-store";
 import { useUiStore } from "@/store/ui-store";
 import type { Track } from "@/types/music";
 import { PlaybackControls } from "./playback-controls";
@@ -26,6 +33,8 @@ function ExpandedDialog({ track }: { track: Track }) {
   const setExpanded = useUiStore((s) => s.setPlayerExpanded);
   const setQueueOpen = useUiStore((s) => s.setQueueOpen);
   const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
+  const dynamicColors = useThemeStore((s) => s.dynamicColors);
+  const toggleDynamicColors = useThemeStore((s) => s.toggleDynamicColors);
 
   useFocusTrap(ref);
 
@@ -81,6 +90,14 @@ function ExpandedDialog({ track }: { track: Track }) {
           Now playing
         </p>
         <div className="flex items-center gap-1">
+          <IconButton
+            label="Dynamic colors"
+            active={dynamicColors}
+            aria-pressed={dynamicColors}
+            onClick={toggleDynamicColors}
+          >
+            <Palette className="size-5" aria-hidden />
+          </IconButton>
           <IconButton
             label="Lyrics"
             active={lyricsOpen}

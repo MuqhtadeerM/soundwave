@@ -19,7 +19,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        "grid size-10 place-items-center rounded-full text-muted transition-colors hover:text-fg disabled:opacity-40 disabled:hover:text-muted",
+        "grid size-10 place-items-center rounded-full text-muted transition-colors hover:text-fg disabled:opacity-40 disabled:hover:text-muted [@media(pointer:coarse)]:size-11",
         active && "text-accent hover:text-accent",
         className,
       )}
