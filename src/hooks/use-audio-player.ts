@@ -1,10 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { getAudio, tryPlay } from "@/lib/audio/audio-engine";
+import { getTrackById } from "@/data/tracks";
+import {
+  getAudio,
+  hasAudioGraph,
+  resumeAudioContext,
+  tryPlay,
+} from "@/lib/audio/audio-engine";
 import { loadPosition, savePosition } from "@/lib/storage/playback-position";
+import { useAudioFxStore } from "@/store/audio-fx-store";
 import { useLibraryStore } from "@/store/library-store";
 import { selectCurrentTrack, usePlayerStore } from "@/store/player-store";
+import type { Track } from "@/types/music";
 
 function describeError(error: MediaError | null): string {
   switch (error?.code) {
@@ -19,7 +27,12 @@ function describeError(error: MediaError | null): string {
   }
 }
 
+/** Prefer the catalog's current URL over a stale one saved in an old queue. */
+const trackSrc = (track: Track): string =>
+  getTrackById(track.id)?.src ?? track.src;
+
 async function startPlayback(audio: HTMLAudioElement): Promise<void> {
+  resumeAudioContext();
   const result = await tryPlay(audio);
   const { setPlaying, setStatus } = usePlayerStore.getState();
   if (result === "blocked") {
@@ -41,6 +54,7 @@ export function useAudioPlayer(): void {
   const pendingSeek = useRef(0);
   const restoredRef = useRef(false);
   const recordedToken = useRef(-1); // last loadToken already written to history
+  const corsRetry = useRef(false); // true while retrying a track without CORS
 
   // 1. Element events -> store
   useEffect(() => {
@@ -75,7 +89,14 @@ export function useAudioPlayer(): void {
     };
     const onLoading = (): void =>
       usePlayerStore.getState().setStatus("loading");
-    const onReady = (): void => usePlayerStore.getState().setStatus("ready");
+    const onReady = (): void => {
+      // The no-CORS retry worked, so the host really is the problem: remember it
+      if (corsRetry.current) {
+        corsRetry.current = false;
+        useAudioFxStore.getState().setCorsBlocked(true);
+      }
+      usePlayerStore.getState().setStatus("ready");
+    };
     const onPlaying = (): void => {
       onReady();
       // Count each loaded track once in listening history
@@ -88,9 +109,31 @@ export function useAudioPlayer(): void {
     };
     const onEnded = (): void => usePlayerStore.getState().handleEnded();
     const onError = (): void => {
-      const { setStatus, setPlaying } = usePlayerStore.getState();
-      setStatus("error", describeError(audio.error));
-      setPlaying(false);
+      const state = usePlayerStore.getState();
+      const track = selectCurrentTrack(state);
+
+      // The host may not send CORS headers. Retry once without CORS: audio plays, visualizer is off.
+      if (
+        track &&
+        audio.crossOrigin === "anonymous" &&
+        !hasAudioGraph() &&
+        !useAudioFxStore.getState().corsBlocked &&
+        !corsRetry.current
+      ) {
+        corsRetry.current = true;
+        audio.removeAttribute("crossorigin");
+        audio.src = trackSrc(track);
+        audio.load();
+        if (state.isPlaying) void startPlayback(audio);
+        return;
+      }
+      if (corsRetry.current) {
+        // The retry failed too, so this is a genuine error. Restore CORS mode for the next load.
+        corsRetry.current = false;
+        audio.crossOrigin = "anonymous";
+      }
+      state.setStatus("error", describeError(audio.error));
+      state.setPlaying(false);
     };
 
     const handlers: Array<[keyof HTMLMediaElementEventMap, () => void]> = [
@@ -137,7 +180,13 @@ export function useAudioPlayer(): void {
     pendingSeek.current = seekTo;
     if (seekTo > 0) state.setCurrentTime(seekTo);
 
-    audio.src = track.src;
+    // CORS mode must be set before src. It is what lets the visualizer analyse the audio.
+    if (useAudioFxStore.getState().corsBlocked)
+      audio.removeAttribute("crossorigin");
+    else audio.crossOrigin = "anonymous";
+    corsRetry.current = false;
+
+    audio.src = trackSrc(track);
     audio.load();
     state.setStatus("loading");
     if (state.isPlaying) void startPlayback(audio);
