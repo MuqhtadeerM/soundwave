@@ -11,6 +11,7 @@ import {
   SkipForward,
 } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
+import { cn } from "@/lib/utils/cn";
 import { usePlayerStore } from "@/store/player-store";
 
 const REPEAT_LABEL = {
@@ -19,7 +20,11 @@ const REPEAT_LABEL = {
   one: "Repeat one",
 } as const;
 
-export function PlaybackControls() {
+export function PlaybackControls({
+  showExtras = false,
+}: {
+  showExtras?: boolean;
+}) {
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const status = usePlayerStore((s) => s.status);
   const shuffle = usePlayerStore((s) => s.shuffle);
@@ -32,10 +37,12 @@ export function PlaybackControls() {
 
   const buffering = isPlaying && status === "loading";
   const RepeatIcon = repeat === "one" ? Repeat1 : Repeat;
+  // In the compact bar, shuffle and repeat only appear from md up; the expanded player always shows them
+  const extras = cn(showExtras ? "inline-flex" : "hidden md:inline-flex");
 
   return (
     <div className="flex items-center gap-1 md:gap-2">
-      <span className="hidden md:inline-flex">
+      <span className={extras}>
         <IconButton
           label="Shuffle"
           active={shuffle}
@@ -65,7 +72,7 @@ export function PlaybackControls() {
       <IconButton label="Next track" onClick={next}>
         <SkipForward className="size-5 fill-current" aria-hidden />
       </IconButton>
-      <span className="hidden md:inline-flex">
+      <span className={extras}>
         <IconButton
           label={REPEAT_LABEL[repeat]}
           active={repeat !== "off"}

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
-import { QueuePanel } from "@/components/queue/queue-panel";
+import { ExpandedPlayer } from "@/components/player/expanded-player";
 import { PlayerBar } from "@/components/player/player-bar";
+import { ShortcutsDialog } from "@/components/player/shortcuts-dialog";
+import { QueuePanel } from "@/components/queue/queue-panel";
 import { Toaster } from "@/components/ui/toaster";
 import { MobileNav } from "./mobile-nav";
 import { Sidebar } from "./sidebar";
@@ -20,6 +22,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <PlayerBar />
         <MobileNav />
       </div>
+      <ExpandedPlayer />
+      <ShortcutsDialog />
       <Toaster />
     </TrackDndProvider>
   );

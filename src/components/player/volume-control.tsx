@@ -21,7 +21,7 @@ export function VolumeControl() {
       </IconButton>
       <input
         type="range"
-        className="range w-24"
+        className="range w-28 xl:w-24"
         min={0}
         max={1}
         step={0.01}

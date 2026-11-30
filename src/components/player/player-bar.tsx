@@ -1,6 +1,6 @@
 "use client";
 
-import { ListMusic } from "lucide-react";
+import { ListMusic, Maximize2 } from "lucide-react";
 import { LikeButton } from "@/components/music/like-button";
 import { Artwork } from "@/components/ui/artwork";
 import { IconButton } from "@/components/ui/icon-button";
@@ -42,6 +42,7 @@ export function PlayerBar() {
   const errorMessage = usePlayerStore((s) => s.errorMessage);
   const retry = usePlayerStore((s) => s.retry);
   const next = usePlayerStore((s) => s.next);
+  const setExpanded = useUiStore((s) => s.setPlayerExpanded);
 
   if (!track) {
     return (
@@ -75,16 +76,27 @@ export function PlayerBar() {
       ) : null}
       <ProgressLine />
       <div className="grid grid-cols-[1fr_auto_auto] items-center gap-3 px-3 py-2 md:grid-cols-[1fr_minmax(0,2fr)_1fr] md:px-4 md:py-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <Artwork
-            src={track.coverUrl}
-            alt={`${track.albumTitle} cover`}
-            className="size-12 shrink-0 rounded-lg md:size-14"
-          />
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{track.title}</p>
-            <p className="truncate text-xs text-muted">{track.artistName}</p>
-          </div>
+        <div className="flex min-w-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            aria-label={`Open full player: ${track.title} by ${track.artistName}`}
+            className="flex min-w-0 items-center gap-3 rounded-lg text-left"
+          >
+            <Artwork
+              src={track.coverUrl}
+              alt=""
+              className="size-12 shrink-0 rounded-lg md:size-14"
+            />
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold">
+                {track.title}
+              </span>
+              <span className="block truncate text-xs text-muted">
+                {track.artistName}
+              </span>
+            </span>
+          </button>
           <LikeButton track={track} className="shrink-0" />
         </div>
 
@@ -101,6 +113,9 @@ export function PlayerBar() {
 
         <div className="hidden items-center justify-end gap-1 md:flex">
           <QueueToggle />
+          <IconButton label="Expand player" onClick={() => setExpanded(true)}>
+            <Maximize2 className="size-5" aria-hidden />
+          </IconButton>
           <VolumeControl />
         </div>
       </div>
