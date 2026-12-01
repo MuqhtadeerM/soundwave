@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -13,7 +13,7 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/utils/cn";
 import { useUiStore } from "@/store/ui-store";
 
-export function MobileNav() {
+function MobileNavContent() {
   const pathname = usePathname();
   const open = useUiStore((s) => s.mobileDrawerOpen);
   const setOpen = useUiStore((s) => s.setMobileDrawer);
@@ -21,9 +21,11 @@ export function MobileNav() {
 
   useEffect(() => {
     if (!open) return;
+
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === "Escape") setOpen(false);
     };
+
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, setOpen]);
@@ -39,7 +41,9 @@ export function MobileNav() {
             item.href === "/"
               ? pathname === "/"
               : pathname.startsWith(item.href);
+
           const Icon = item.icon;
+
           return (
             <Link
               key={item.href}
@@ -55,6 +59,7 @@ export function MobileNav() {
             </Link>
           );
         })}
+
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -77,6 +82,7 @@ export function MobileNav() {
               exit={{ opacity: 0 }}
               onClick={() => setOpen(false)}
             />
+
             <motion.aside
               key="drawer"
               role="dialog"
@@ -90,6 +96,7 @@ export function MobileNav() {
             >
               <div className="flex items-center justify-between">
                 <span className="text-lg font-bold">Soundwave</span>
+
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
@@ -123,5 +130,13 @@ export function MobileNav() {
         ) : null}
       </AnimatePresence>
     </>
+  );
+}
+
+export function MobileNav() {
+  return (
+    <Suspense fallback={null}>
+      <MobileNavContent />
+    </Suspense>
   );
 }

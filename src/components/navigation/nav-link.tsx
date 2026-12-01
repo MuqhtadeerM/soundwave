@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { NavItem } from "./nav-items";
 
@@ -11,10 +12,12 @@ interface NavLinkProps {
   onNavigate?: () => void;
 }
 
-export function NavLink({ item, collapsed = false, onNavigate }: NavLinkProps) {
+function NavLinkContent({ item, collapsed = false, onNavigate }: NavLinkProps) {
   const pathname = usePathname();
+
   const active =
     item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+
   const Icon = item.icon;
 
   return (
@@ -36,5 +39,13 @@ export function NavLink({ item, collapsed = false, onNavigate }: NavLinkProps) {
       />
       <span className={cn(collapsed && "sr-only")}>{item.label}</span>
     </Link>
+  );
+}
+
+export function NavLink(props: NavLinkProps) {
+  return (
+    <Suspense fallback={null}>
+      <NavLinkContent {...props} />
+    </Suspense>
   );
 }
