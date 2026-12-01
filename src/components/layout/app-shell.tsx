@@ -14,7 +14,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex h-dvh flex-col overflow-hidden">
         <div className="flex min-h-0 flex-1">
           <Sidebar />
-          <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-6 pt-6 md:px-8 md:pb-8">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-6 pt-6 focus:outline-none md:px-8 md:pb-8"
+          >
             {children}
           </main>
           <QueuePanel />
