@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { dedupedStorage } from "@/lib/storage/deduped-storage";
 import { getAudio, tryPlay } from "@/lib/audio/audio-engine";
 import { moveItem } from "@/lib/utils/array";
 import { makeUid } from "@/lib/utils/id";
@@ -315,6 +316,7 @@ export const usePlayerStore = create<PlayerStore>()(
     }),
     {
       name: "soundwave-player",
+      storage: createJSONStorage(() => dedupedStorage),
       skipHydration: true,
       partialize: (s): PersistedPlayer => ({
         queue: s.queue,

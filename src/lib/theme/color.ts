@@ -105,7 +105,7 @@ export function buildPalette(source: RGB, theme: "dark" | "light"): Palette {
   // Fill: darken until white text on it is readable
   let l = 0.55;
   let accent = hslToRgb(h, s, l);
-  while (l > 0.28 && contrast(accent, WHITE) < 4.5) {
+  while (l > 0.15 && contrast(accent, WHITE) < 4.5) {
     l -= 0.02;
     accent = hslToRgb(h, s, l);
   }
