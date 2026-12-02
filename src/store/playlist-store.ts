@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { dedupedStorage } from "@/lib/storage/deduped-storage";
 import { getTrackById } from "@/data/tracks";
 import { moveItem } from "@/lib/utils/array";
 import { makeUid } from "@/lib/utils/id";
@@ -116,6 +117,7 @@ export const usePlaylistStore = create<PlaylistStore>()(
     },
     {
       name: "soundwave-playlists",
+      storage: createJSONStorage(() => dedupedStorage),
       skipHydration: true,
       partialize: (s) => ({ playlists: s.playlists }),
       merge: (persisted, current) => {

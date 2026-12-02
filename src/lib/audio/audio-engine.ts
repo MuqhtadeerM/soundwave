@@ -4,9 +4,9 @@ export interface AudioGraph {
 }
 
 declare global {
-  // eslint-disable-next-line no-var
+   
   var __soundwaveAudio: HTMLAudioElement | undefined;
-  // eslint-disable-next-line no-var
+   
   var __soundwaveGraph: AudioGraph | undefined;
 }
 
