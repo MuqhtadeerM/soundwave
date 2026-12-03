@@ -25,7 +25,7 @@ There is no backend. All catalog data is mock data in `src/data`, and all user d
 - [x] Theme that adapts to album art colors
 - [x] Queue and library survive a reload
 - [x] Responsive mobile layout, skeletons
-- [ ] GitHub repo + Loom/MP4 demo _(yours to do: see [Recording the demo](#recording-the-demo))_
+- [ ] GitHub repo + Loom/MP4 demo _((https://1drv.ms/v/c/b1eb5d9b2a2d82e5/IQBHFmsIib5YTbeV1NcHFw3dAf2ORytbABEyjIjgHgZWbDs?e=WmBcNn)](#recording-the-demo))_
 
 ---
 
