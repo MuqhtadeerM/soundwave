@@ -4,8 +4,7 @@ A music and podcast streaming web app built with Next.js. It has a persistent au
 
 There is no backend. All catalog data is mock data in `src/data`, and all user data (queue, playlists, likes, history, settings) is saved in the browser's `localStorage`.
 
-> **Demo video:** _add your Loom / MP4 link here_
-> **Repository:** _add your GitHub URL here_
+> **Demo video:** _add your Loom / MP4 [link here_](https://1drv.ms/v/c/b1eb5d9b2a2d82e5/IQBHFmsIib5YTbeV1NcHFw3dAf2ORytbABEyjIjgHgZWbDs?e=WmBcNn)
 
 ---
 
@@ -25,7 +24,7 @@ There is no backend. All catalog data is mock data in `src/data`, and all user d
 - [x] Theme that adapts to album art colors
 - [x] Queue and library survive a reload
 - [x] Responsive mobile layout, skeletons
-- [ ] GitHub repo + Loom/MP4 demo (https://1drv.ms/v/c/b1eb5d9b2a2d82e5/IQBHFmsIib5YTbeV1NcHFw3dAf2ORytbABEyjIjgHgZWbDs?e=WmBcNn)))
+- [ ] GitHub repo + Loom/MP4 demo
 
 ---
 
